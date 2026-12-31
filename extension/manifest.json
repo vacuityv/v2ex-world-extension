@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "V2EX WORLD 位置上报（非官方）",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "自愿把自己在 V2EX WORLD 里的位置报到玩家资料站的地图上。默认关闭，打开后位置是公开的。",
   "minimum_chrome_version": "110",
   "permissions": ["storage"],

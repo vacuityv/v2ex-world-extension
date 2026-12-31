@@ -11,7 +11,7 @@ async function render() {
   const s = await chrome.storage.local.get(null);
   $('setup').hidden = !!s.token;
   $('panel').hidden = !s.token;
-  $('name').textContent = s.name ? s.name + (s.verified ? '（已验证）' : '（未验证）') : '第一次上报成功后显示';
+  $('name').textContent = s.name || '第一次上报成功后显示';
   $('state').textContent = stateText(s);
   $('last').textContent = !s.lastOkAt ? '还没有'
     : `${time(s.lastOkAt)}，坐标 ${s.lastX}, ${s.lastZ}` + (s.shown === false ? `。地图上没有显示：${s.note || '原因未知'}` : '');
@@ -37,6 +37,7 @@ $('register').onclick = async () => {
   const r = await send('register');
   b.disabled = false; b.textContent = '开启位置上报';
   if (!r.taken) return;
+  $('msg').textContent = '没有登记成功，名字已被占用（409）';
   $('who').textContent = r.username;
   $('taken').hidden = false;
   $('paste').open = true;

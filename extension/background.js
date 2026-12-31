@@ -7,7 +7,7 @@ const GAME_PAGE = 'https://edge.v2ex.com/world/*';
 const TOKEN = /^vw_[A-Za-z0-9_-]{43}$/;
 const EMPTY = {
   token: '', enabled: false, minutes: 5,
-  name: '', verified: false,
+  name: '',
   lastOkAt: 0, lastX: null, lastZ: null, shown: true, note: '',
   error: '', errorAt: 0,
   lastTryAt: 0, nextAt: 0, holdUntil: 0,
@@ -64,7 +64,7 @@ async function position(msg) {
     if (after.token !== s.token) return; // 期间清除或换了口令，这次结果作废
     if (r.ok) {
       const d = r.data;
-      return save({ lastOkAt: now, lastX: msg.x, lastZ: msg.z, name: String(d.name ?? ''), verified: d.verified === true,
+      return save({ lastOkAt: now, lastX: msg.x, lastZ: msg.z, name: String(d.name ?? ''),
         shown: d.shown !== false, note: typeof d.note === 'string' ? d.note : '' });
     }
     const patch = { error: r.error, errorAt: now };

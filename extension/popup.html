@@ -15,14 +15,14 @@
   <div id="taken" class="warn" hidden>
     <p>「<b id="who"></b>」已经被登记了，可以这样做：</p>
     <ul>
-      <li>是你自己登记的：把当时的口令粘贴到下面。</li>
-      <li>不是你登记的，或者口令丢了：去 <a href="https://v2ex-world.vacuity.app/#/live" target="_blank" rel="noopener">资料站</a> 先用别的昵称领口令，再做 V2EX 账号验证，把名字收回来，然后把新口令粘贴到下面。</li>
+      <li>是你自己登记过的：把以前备份的口令粘贴到下面。口令丢了的话，14 天没上报后名字会自动释放。</li>
+      <li>不是你登记的：去 <a href="https://v2ex-world.vacuity.app/#/fix" target="_blank" rel="noopener">资料站的勘误页</a> 提交反馈告诉我们。反馈里不要写口令。</li>
     </ul>
   </div>
   <details id="paste">
-    <summary>已经有口令</summary>
+    <summary>粘贴以前备份的口令</summary>
     <form id="token-form">
-      <label for="token">粘贴口令，它只存在这台电脑的浏览器里</label>
+      <label for="token">口令只存在这台电脑的浏览器里</label>
       <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="vw_ 开头">
       <button>保存</button>
     </form>
@@ -43,7 +43,7 @@
   <p class="hint">只有游戏页在前台显示时才上报。停止后，最多约 12 分钟从地图上消失。</p>
   <details>
     <summary>备份口令</summary>
-    <p>换电脑、重装插件，或去资料站做 V2EX 账号验证时要用它。丢了找不回来。有口令的人都能替你上报或注销，别发给别人。</p>
+    <p>换电脑或重装插件时要用它。丢了找不回来。有口令的人都能替你上报或注销，别发给别人。</p>
     <button id="copy">复制口令</button>
   </details>
   <details>
