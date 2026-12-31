@@ -14,9 +14,13 @@ input { box-sizing: border-box; width: 100%; margin: 4px 0 8px; }
 button { cursor: pointer; }
 button:disabled { opacity: .5; cursor: default; }
 .main { width: 100%; border-color: var(--main); background: var(--main); color: #fff; }
+.wide { width: 100%; margin-top: 8px; }
+details { margin: 8px 0; }
+#code { font-family: ui-monospace, monospace; font-size: 12px; }
 .main.on { background: none; color: inherit; border-color: var(--line); }
 .danger { border-color: var(--bad); background: none; color: var(--bad); }
 .row { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; }
 summary { cursor: pointer; }
 #msg:empty { display: none; }
 #msg { color: var(--bad); }
+#msg.good { color: inherit; }

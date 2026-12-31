@@ -6,13 +6,14 @@ import vm from 'node:vm';
 
 const code = fs.readFileSync(new URL('../extension/content.js', import.meta.url), 'utf8');
 
+let listener;
 async function run({ path = '/world/', visible = true, read = true, status = 200, body, fail } = {}) {
   const requests = [], messages = [];
   vm.runInNewContext(code, {
     AbortSignal, Date, setInterval: () => 1, clearInterval() {},
     location: { pathname: path },
     document: { visibilityState: visible ? 'visible' : 'hidden', addEventListener() {} },
-    chrome: { runtime: { id: 'x', sendMessage: async m => { messages.push({ ...m }); return { read }; } } },
+    chrome: { runtime: { id: 'x', sendMessage: async m => { messages.push({ ...m }); return { read }; }, onMessage: { addListener: f => { listener = f; } } } },
     fetch: async (url, options) => {
       requests.push([options.method ?? 'GET', url]);
       if (fail) throw new Error('offline');
@@ -20,9 +21,10 @@ async function run({ path = '/world/', visible = true, read = true, status = 200
     },
   });
   await new Promise(r => setTimeout(r, 20));
-  return { requests, messages, sent: messages.find(m => m.type === 'position') };
+  const ask = () => new Promise(r => { if (!listener({ type: 'username' }, {}, v => r({ ...v }))) r(null); });
+  return { requests, messages, ask, sent: messages.find(m => m.type === 'position') };
 }
-const pose = (more = {}) => ({ coins: 5, name: 'someone', pose: { x: 10.4, z: -20.6, yaw: 1, taken: Date.now() / 1000 - 5, ...more } });
+const pose = (more = {}) => ({ coins: 5, member: { id: 7, username: 'some_one', email: 'x' }, pose: { x: 10.4, z: -20.6, yaw: 1, taken: Date.now() / 1000 - 5, ...more } });
 
 test('只读一次 /world/me，只交出取整的 x、z', async () => {
   const r = await run({ body: pose() });
@@ -48,4 +50,21 @@ test('读不到或位置太旧时只报错误，不给坐标', async () => {
     assert.ok(sent.error);
     assert.equal(sent.x, undefined);
   }
+});
+
+test('用户登记或验证时，只交出用户名', async () => {
+  const r = await run({ read: false, body: pose() });
+  assert.deepEqual(await r.ask(), { username: 'some_one' });
+  assert.deepEqual(r.requests, [['GET', '/world/me']]);
+});
+
+test('用户名读不到或格式不对时报错；不是游戏页时不回应', async () => {
+  for (const o of [{ body: {} }, { body: { member: { username: '<b>' } } }, { status: 403, body: {} }]) {
+    const a = await (await run({ ...o, read: false })).ask();
+    assert.ok(a.error);
+    assert.equal(a.username, undefined);
+  }
+  const other = await run({ path: '/world/other', body: pose() });
+  assert.equal(await other.ask(), null);
+  assert.equal(other.requests.length, 0);
 });

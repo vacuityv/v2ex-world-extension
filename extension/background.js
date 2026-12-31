@@ -2,10 +2,14 @@
 const API = 'https://v2ex-world.vacuity.app/api/players';
 const MIN_GAP = 60_000; // 资料站规定每个口令最快 1 分钟一次，读游戏位置也按这个下限
 const MINUTES = [3, 5, 10];
+const SITE_PAGE = 'https://v2ex-world.vacuity.app/#/live';
+const GAME_PAGE = 'https://edge.v2ex.com/world/*';
+const NICK = /^玩家[a-z0-9]{6}$/; // 临时昵称
 const TOKEN = /^vw_[A-Za-z0-9_-]{43}$/;
 const EMPTY = {
   token: '', enabled: false, minutes: 5,
   name: '', verified: false,
+  username: '', code: '', // V2EX 用户名和验证码，只有用户登记或验证时才有
   lastOkAt: 0, lastX: null, lastZ: null, shown: true, note: '',
   error: '', errorAt: 0,
   lastTryAt: 0, nextAt: 0, holdUntil: 0,
@@ -78,7 +82,78 @@ const forget = async () => {
   await save({ minutes, lastTryAt, enabled: false });
 };
 
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// 请游戏页读一次用户名。只在用户点了按钮后调用
+async function readUsername() {
+  let last;
+  for (const tab of await chrome.tabs.query({ url: GAME_PAGE })) {
+    try { last = await chrome.tabs.sendMessage(tab.id, { type: 'username' }) ?? last; } catch { /* 装插件之前就开着的页面，里面没有脚本 */ }
+    if (last?.username) break;
+  }
+  if (last?.username) await locked(() => save({ lastTryAt: Date.now() })); // 这次也算读过，上报要隔开 1 分钟
+  return last ?? { error: '没有找到游戏页。请打开并登录游戏，已经开着的话刷新一次' };
+}
+
+// 资料站只收自己页面上的领取请求，所以在后台打开它的页面，从页面里领取，完成后关掉
+async function claimOnSite(name) {
+  const tab = await chrome.tabs.create({ url: SITE_PAGE, active: false });
+  try {
+    for (let i = 0; i < 75; i++) {
+      try {
+        const r = await chrome.tabs.sendMessage(tab.id, { type: 'claim', name });
+        if (r) return r;
+      } catch { /* 页面还没打开好 */ }
+      await sleep(200);
+    }
+    return { error: '资料站页面打不开，请稍后再试' };
+  } finally { await chrome.tabs.remove(tab.id).catch(() => {}); }
+}
+
+let claiming = false;
+
 const commands = {
+  // 只读名字给用户看，不登记
+  identify: async () => {
+    const r = await readUsername();
+    if (r.error) return r;
+    const n = crypto.getRandomValues(new Uint8Array(6));
+    return { username: r.username, nick: '玩家' + [...n].map(b => (b % 36).toString(36)).join('') };
+  },
+  register: async ({ username, nick, start }) => {
+    if (claiming) return { error: '正在登记，请稍等' };
+    if (!NICK.test(nick) || (await load()).token) return { error: '已经登记过了，或者昵称不对' };
+    claiming = true;
+    try {
+      const r = await claimOnSite(nick);
+      if (r.error) return { error: r.error };
+      if (!TOKEN.test(r.token)) return { error: '资料站返回的内容不对，没有登记成功' };
+      await locked(async () => {
+        await forget();
+        await save({ token: r.token, name: String(r.name), username });
+      });
+      return start ? commands.start() : {};
+    } finally { claiming = false; }
+  },
+  // 第一步拿验证码，第二步核对。用户名只在这里发给资料站
+  verify: async ({ check }) => {
+    const s = await load();
+    if (!s.token) return { error: '还没有登记' };
+    let { username } = s;
+    if (!username) {
+      const r = await readUsername();
+      if (r.error) return r;
+      username = r.username;
+    }
+    const r = await call('POST', '/verify', s.token, { username, check: check === true });
+    if (!r.ok) return { error: r.error };
+    return locked(async () => {
+      if ((await load()).token !== s.token) return {};
+      if (r.data.verified === true) await save({ username, name: String(r.data.name), verified: true, code: '' });
+      else await save({ username, code: String(r.data.code ?? '') });
+      return {};
+    });
+  },
   setToken: ({ token }) => locked(async () => {
     if (!TOKEN.test(token)) return { error: '口令不对，应该是 vw_ 开头的 46 个字符' };
     await forget();
