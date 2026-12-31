@@ -21,7 +21,8 @@ async function save(patch) {
   if ('enabled' in patch) await badge(patch.enabled);
 }
 async function badge(on) {
-  await chrome.action.setBadgeBackgroundColor({ color: '#1a7f4b' });
+  await chrome.action.setBadgeBackgroundColor({ color: '#f3d28e' });
+  await chrome.action.setBadgeTextColor({ color: '#2a1f0a' });
   await chrome.action.setBadgeText({ text: on ? '开' : '' });
 }
 

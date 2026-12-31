@@ -4,56 +4,87 @@
 <title>V2EX WORLD 位置上报</title>
 <link rel="stylesheet" href="popup.css">
 <body>
-<h1>V2EX WORLD 位置上报</h1>
-<p class="warn">位置是公开的：上报期间，任何人都能在资料站地图上看到这个昵称在哪里。</p>
+<header>
+  <p>V2EX WORLD</p>
+  <h1>位置上报</h1>
+</header>
 
-<section id="setup" hidden>
-  <p>先打开并登录 <a href="https://edge.v2ex.com/world/" target="_blank" rel="noopener">游戏</a>，再点下面的按钮。</p>
-  <p>点了以后，插件会从游戏页读取你的 V2EX 用户名，<b>用它在资料站登记，并开始公开你的位置</b>。别人能把位置和你的 V2EX 账号对上。</p>
-  <button id="register" class="main">开启位置上报</button>
-  <p class="hint">登记时会在后台打开资料站页面，完成后自动关闭。</p>
-  <div id="taken" class="warn" hidden>
-    <p>「<b id="who"></b>」已经被登记了，可以这样做：</p>
-    <ul>
-      <li>是你自己登记过的：把以前备份的口令粘贴到下面。口令丢了的话，14 天没上报后名字会自动释放。</li>
-      <li>不是你登记的：去 <a href="https://v2ex-world.vacuity.app/#/fix" target="_blank" rel="noopener">资料站的勘误页</a> 提交反馈告诉我们。反馈里不要写口令。</li>
-    </ul>
+<main id="setup" hidden>
+  <div id="intro">
+    <p>把你在游戏里的位置，显示在<a href="https://v2ex-world.vacuity.app/" target="_blank" rel="noopener">玩家资料站</a>的地图上。</p>
+    <div class="box warn">
+      <b>位置是公开的</b>
+      <p>点开启后，插件会读取你的 V2EX 用户名，用它在资料站登记，并开始公开你的位置。任何人都能看到，也能和你的 V2EX 账号对上。</p>
+    </div>
   </div>
+  <div id="taken" class="box bad" hidden>
+    <b>「<span id="who"></span>」已经被登记了</b>
+    <p><em>是你自己登记过的</em>把以前备份的口令粘贴到下面。口令丢了的话，14 天没上报后名字会自动释放。</p>
+    <p><em>不是你登记的</em>去<a href="https://v2ex-world.vacuity.app/#/fix" target="_blank" rel="noopener">资料站的勘误页</a>提交反馈告诉我们。反馈里不要写口令。</p>
+  </div>
+  <button id="register" class="pill gold">开启位置上报</button>
+  <p class="hint">请先打开并登录<a href="https://edge.v2ex.com/world/" target="_blank" rel="noopener">游戏</a>。登记时会在后台打开资料站页面，完成后自动关闭。</p>
   <details id="paste">
-    <summary>粘贴以前备份的口令</summary>
+    <summary><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="6.5" cy="13.5" r="3.5"/><path d="M9 11l7.5-7.5M13 7l2.5 2.5"/></svg>粘贴以前备份的口令</summary>
     <form id="token-form">
       <label for="token">口令只存在这台电脑的浏览器里</label>
-      <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="vw_ 开头">
-      <button>保存</button>
+      <div class="line">
+        <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="vw_ 开头">
+        <button class="pill">保存</button>
+      </div>
     </form>
   </details>
-</section>
+</main>
 
-<section id="panel" hidden>
-  <dl>
-    <dt>昵称</dt><dd id="name"></dd>
-    <dt>状态</dt><dd id="state"></dd>
-    <dt>上次成功</dt><dd id="last"></dd>
-    <dt>最近错误</dt><dd id="error"></dd>
+<main id="panel" hidden>
+  <section id="status" class="box">
+    <div class="dial">
+      <svg viewBox="0 0 84 84" aria-hidden="true">
+        <circle class="ticks" cx="42" cy="42" r="39"/>
+        <circle class="track" cx="42" cy="42" r="32"/>
+        <circle class="ring" cx="42" cy="42" r="32" pathLength="100"/>
+      </svg>
+      <span id="dial"></span>
+    </div>
+    <div class="what">
+      <h2 id="state"></h2>
+      <p id="detail"></p>
+      <p id="name"></p>
+    </div>
+  </section>
+
+  <div id="error-box" class="box bad" hidden><b><span id="error-title"></span> <time id="error-time"></time></b><p id="error"></p></div>
+  <div id="note-box" class="box warn" hidden><b>上次的位置没有显示在地图上</b><p id="note"></p></div>
+
+  <dl class="slots" aria-label="上次上报成功">
+    <div><dt>东西 x</dt><dd id="x"></dd></div>
+    <div><dt>南北 z</dt><dd id="z"></dd></div>
+    <div><dt>上次成功</dt><dd id="when"></dd></div>
   </dl>
-  <button id="toggle" class="main"></button>
-  <label class="row">上报间隔
-    <select id="minutes"><option value="3">3 分钟</option><option value="5">5 分钟</option><option value="10">10 分钟</option></select>
-  </label>
-  <p class="hint">只有游戏页在前台显示时才上报。停止后，最多约 12 分钟从地图上消失。</p>
+
+  <fieldset id="minutes">
+    <legend>上报间隔</legend>
+    <label><input type="radio" name="minutes" value="3"><span>3 分钟</span></label>
+    <label><input type="radio" name="minutes" value="5"><span>5 分钟</span></label>
+    <label><input type="radio" name="minutes" value="10"><span>10 分钟</span></label>
+  </fieldset>
+
+  <button id="toggle" class="pill gold"></button>
+  <p class="hint" id="tip"></p>
+
   <details>
-    <summary>备份口令</summary>
-    <p>换电脑或重装插件时要用它。丢了找不回来。有口令的人都能替你上报或注销，别发给别人。</p>
-    <button id="copy">复制口令</button>
+    <summary><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="6.5" cy="13.5" r="3.5"/><path d="M9 11l7.5-7.5M13 7l2.5 2.5"/></svg>备份口令</summary>
+    <p>换电脑或重装插件时要用它，丢了找不回来。有口令的人都能替你上报或注销，别发给别人。</p>
+    <button id="copy" class="pill">复制口令</button>
   </details>
-  <details>
-    <summary>清除我的数据</summary>
+  <details class="danger">
+    <summary><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5.5h13M8 5.5V3.5h4v2M5.5 5.5l.8 11h7.4l.8-11M8.5 8.5v5M11.5 8.5v5"/></svg>清除我的数据</summary>
     <p>从资料站立即删除昵称、口令和位置，不能恢复。以后想再用，要重新登记。</p>
-    <button id="erase" class="danger">从资料站清除</button>
-    <p>只想换口令，或者不在这台电脑上用了。请先备份口令：移除后名字仍被占用，14 天没上报才会释放。</p>
-    <button id="forget">只从插件里移除口令</button>
+    <button id="erase" class="pill red">从资料站清除</button>
+    <p class="split">只想换口令，或者不在这台电脑上用了，可以只移除本机的口令。请先备份：移除后名字仍被占用，14 天没上报才会释放。</p>
+    <button id="forget" class="pill red">只从插件里移除口令</button>
   </details>
-</section>
+</main>
 <p id="msg" role="status"></p>
 <script src="popup.js"></script>
 </body>
