@@ -41,6 +41,7 @@
   }
 
   chrome.runtime.onMessage.addListener((msg, sender, respond) => {
+    if (msg?.type === 'now') { tick(); return false; }
     if (msg?.type !== 'username' || !inGame()) return false;
     readUsername().then(respond);
     return true;

@@ -80,6 +80,11 @@ const forget = async () => {
   await save({ minutes, lastTryAt, enabled: false });
 };
 
+// 刚点开启时叫游戏页马上报一次，不等它下一次来问。游戏页在后台时它不会读，切回去就报
+async function poke() {
+  for (const tab of await chrome.tabs.query({ url: GAME_PAGE })) chrome.tabs.sendMessage(tab.id, { type: 'now' }).catch(() => {});
+}
+
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // 请游戏页读一次用户名。只在用户点了开启后调用
@@ -89,7 +94,6 @@ async function readUsername() {
     try { last = await chrome.tabs.sendMessage(tab.id, { type: 'username' }) ?? last; } catch { /* 装插件之前就开着的页面，里面没有脚本 */ }
     if (last?.username) break;
   }
-  if (last?.username) await locked(() => save({ lastTryAt: Date.now() })); // 这次也算读过，上报要隔开 1 分钟
   return last ?? { error: '没有找到游戏页。请打开并登录游戏，已经开着的话刷新一次' };
 }
 
@@ -135,12 +139,16 @@ const commands = {
     await save({ token });
     return {};
   }),
-  start: () => locked(async () => {
-    const s = await load();
-    if (!s.token) return { error: '请先填口令' };
-    await save({ enabled: true, nextAt: Math.max(Date.now(), s.lastTryAt + MIN_GAP, s.holdUntil) });
-    return {};
-  }),
+  start: async () => {
+    const r = await locked(async () => {
+      const s = await load();
+      if (!s.token) return { error: '请先填口令' };
+      await save({ enabled: true, nextAt: Math.max(Date.now(), s.lastTryAt + MIN_GAP, s.holdUntil) });
+      return {};
+    });
+    if (!r.error) await poke();
+    return r;
+  },
   stop: () => locked(async () => { await save({ enabled: false }); return {}; }),
   setMinutes: ({ minutes }) => locked(async () => {
     if (!MINUTES.includes(minutes)) return { error: '间隔不对' };

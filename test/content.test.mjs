@@ -68,3 +68,15 @@ test('用户名读不到或格式不对时报错；不是游戏页时不回应',
   assert.equal(await other.ask(), null);
   assert.equal(other.requests.length, 0);
 });
+
+test('点开启后收到通知，马上读一次并上报；页面在后台时不读', async () => {
+  const r = await run({ body: pose() });
+  listener({ type: 'now' }, {}, () => {});
+  await new Promise(f => setTimeout(f, 20));
+  assert.equal(r.requests.length, 2);
+  assert.equal(r.messages.filter(m => m.type === 'position').length, 2);
+  const hidden = await run({ visible: false, body: pose() });
+  listener({ type: 'now' }, {}, () => {});
+  await new Promise(f => setTimeout(f, 20));
+  assert.equal(hidden.requests.length, 0);
+});
