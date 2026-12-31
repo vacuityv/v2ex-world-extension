@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "V2EX WORLD 位置上报（非官方）",
+  "version": "0.1.0",
+  "description": "自愿把自己在 V2EX WORLD 里的位置报到玩家资料站的地图上。默认关闭，打开后位置是公开的。",
+  "minimum_chrome_version": "110",
+  "permissions": ["storage"],
+  "host_permissions": ["https://v2ex-world.vacuity.app/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    { "matches": ["https://edge.v2ex.com/world/*"], "js": ["content.js"], "run_at": "document_idle" }
+  ],
+  "action": { "default_title": "V2EX WORLD 位置上报", "default_popup": "popup.html" },
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+}

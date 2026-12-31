@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>V2EX WORLD 位置上报</title>
+<link rel="stylesheet" href="popup.css">
+<body>
+<h1>V2EX WORLD 位置上报</h1>
+<p class="warn">位置是公开的：上报期间，任何人都能在资料站地图上看到这个昵称在哪里。</p>
+
+<section id="setup" hidden>
+  <ol>
+    <li>打开 <a href="https://v2ex-world.vacuity.app/#/live" target="_blank" rel="noopener">资料站的「实时位置」页</a>，填昵称，领取口令。</li>
+    <li>把口令粘贴到这里。口令只存在这台电脑的浏览器里。</li>
+  </ol>
+  <form id="token-form">
+    <label for="token">口令</label>
+    <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="vw_ 开头">
+    <button class="main">保存</button>
+  </form>
+</section>
+
+<section id="panel" hidden>
+  <dl>
+    <dt>昵称</dt><dd id="name"></dd>
+    <dt>状态</dt><dd id="state"></dd>
+    <dt>上次成功</dt><dd id="last"></dd>
+    <dt>最近错误</dt><dd id="error"></dd>
+  </dl>
+  <button id="toggle" class="main"></button>
+  <label class="row">上报间隔
+    <select id="minutes"><option value="3">3 分钟</option><option value="5">5 分钟</option><option value="10">10 分钟</option></select>
+  </label>
+  <p class="hint">只有游戏页在前台显示时才上报。停止后，最多约 12 分钟从地图上消失。</p>
+  <details>
+    <summary>清除我的数据</summary>
+    <p>从资料站立即删除昵称、口令和位置，不能恢复。以后想再用，要重新领口令。</p>
+    <button id="erase" class="danger">从资料站清除</button>
+    <p>只想换口令，或者不在这台电脑上用了：</p>
+    <button id="forget">只从插件里移除口令</button>
+  </details>
+</section>
+<p id="msg" role="status"></p>
+<script src="popup.js"></script>
+</body>
+</html>
