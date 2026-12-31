@@ -12,9 +12,9 @@
 
 需要 Chrome 110 或更新版本。其他 Chromium 内核的浏览器应该也能用，但没有试过。
 
-1. 在本页点绿色的 **Code** 按钮，选 **Download ZIP**，下载后解压。也可以用 `git clone`。
+1. 下载 [v2ex-world-extension.zip](https://github.com/vacuityv/v2ex-world-extension/releases/latest/download/v2ex-world-extension.zip)，解压。
 2. 打开 `chrome://extensions`，打开右上角的「开发者模式」。
-3. 点「加载已解压的扩展程序」，选解压出来的 **`v2ex-world-extension-main`** 文件夹（里面直接能看到 `manifest.json`）。
+3. 点「加载已解压的扩展程序」，选解压出来的 **`v2ex-world-extension`** 文件夹（里面直接能看到 `manifest.json`）。
 4. 如果游戏页已经开着，刷新一次。
 
 解压后的文件夹要留着，删了插件就不能用了。更新时用新文件覆盖，再到 `chrome://extensions` 点插件的刷新按钮，并刷新游戏页。
