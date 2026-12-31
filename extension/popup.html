@@ -8,20 +8,19 @@
 <p class="warn">位置是公开的：上报期间，任何人都能在资料站地图上看到这个昵称在哪里。</p>
 
 <section id="setup" hidden>
-  <div id="step1">
-    <p>先打开并登录 <a href="https://edge.v2ex.com/world/" target="_blank" rel="noopener">游戏</a>，再点下面的按钮。插件会从游戏页读取你的 V2EX 用户名，确认后才登记。</p>
-    <button id="identify" class="main">开启位置上报</button>
+  <p>先打开并登录 <a href="https://edge.v2ex.com/world/" target="_blank" rel="noopener">游戏</a>，再点下面的按钮。</p>
+  <p>点了以后，插件会从游戏页读取你的 V2EX 用户名，<b>用它在资料站登记，并开始公开你的位置</b>。别人能把位置和你的 V2EX 账号对上。</p>
+  <button id="register" class="main">开启位置上报</button>
+  <p class="hint">登记时会在后台打开资料站页面，完成后自动关闭。</p>
+  <div id="taken" class="warn" hidden>
+    <p>「<b id="who"></b>」已经被登记了，可以这样做：</p>
+    <ul>
+      <li>是你自己登记的：把当时的口令粘贴到下面。</li>
+      <li>不是你登记的，或者口令丢了：去 <a href="https://v2ex-world.vacuity.app/#/live" target="_blank" rel="noopener">资料站</a> 先用别的昵称领口令，再做 V2EX 账号验证，把名字收回来，然后把新口令粘贴到下面。</li>
+    </ul>
   </div>
-  <div id="step2" hidden>
-    <p>你的 V2EX 用户名是 <b id="who"></b>。</p>
-    <p>将在资料站登记临时昵称 <b id="nick"></b>，开始上报后，任何人都能在地图上看到这个昵称在哪里。本人验证后，才能换成 V2EX 用户名，这是为了防冒名。</p>
-    <p class="hint">登记时会在后台打开资料站页面，完成后自动关闭。</p>
-    <button id="register-start" class="main">登记，并用临时昵称开始上报</button>
-    <button id="register-only" class="wide">只登记，验证后再上报</button>
-    <button id="cancel" class="wide">取消</button>
-  </div>
-  <details>
-    <summary>已经在网站上领过口令</summary>
+  <details id="paste">
+    <summary>已经有口令</summary>
     <form id="token-form">
       <label for="token">粘贴口令，它只存在这台电脑的浏览器里</label>
       <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="vw_ 开头">
@@ -42,26 +41,16 @@
     <select id="minutes"><option value="3">3 分钟</option><option value="5">5 分钟</option><option value="10">10 分钟</option></select>
   </label>
   <p class="hint">只有游戏页在前台显示时才上报。停止后，最多约 12 分钟从地图上消失。</p>
-  <details id="verify">
-    <summary>换成我的 V2EX 用户名</summary>
-    <div id="verify1">
-      <p>把一串验证码放进你的 V2EX 个人简介或签名，资料站核对后，昵称会换成你的 V2EX 用户名。之后，别人能把游戏位置和你的 V2EX 账号对上。</p>
-      <button id="get-code">拿验证码</button>
-    </div>
-    <div id="verify2">
-      <ol>
-        <li>复制验证码：<input id="code" readonly aria-label="验证码"><button id="copy">复制</button></li>
-        <li>打开 <a href="https://www.v2ex.com/settings" target="_blank" rel="noopener">V2EX 设置页</a>，自己把它加进个人简介或签名，并保存。插件不会改你的 V2EX 资料。</li>
-        <li><button id="check" class="main">我已保存，验证</button></li>
-      </ol>
-      <p>用户名：<b id="vuser"></b>。每天最多核对 10 次。通过后验证码就可以从 V2EX 删掉。</p>
-    </div>
+  <details>
+    <summary>备份口令</summary>
+    <p>换电脑、重装插件，或去资料站做 V2EX 账号验证时要用它。丢了找不回来。有口令的人都能替你上报或注销，别发给别人。</p>
+    <button id="copy">复制口令</button>
   </details>
   <details>
     <summary>清除我的数据</summary>
     <p>从资料站立即删除昵称、口令和位置，不能恢复。以后想再用，要重新登记。</p>
     <button id="erase" class="danger">从资料站清除</button>
-    <p>只想换口令，或者不在这台电脑上用了：</p>
+    <p>只想换口令，或者不在这台电脑上用了。请先备份口令：移除后名字仍被占用，14 天没上报才会释放。</p>
     <button id="forget">只从插件里移除口令</button>
   </details>
 </section>

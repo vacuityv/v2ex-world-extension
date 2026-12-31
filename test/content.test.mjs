@@ -52,7 +52,7 @@ test('读不到或位置太旧时只报错误，不给坐标', async () => {
   }
 });
 
-test('用户登记或验证时，只交出用户名', async () => {
+test('用户点开启时，只交出用户名', async () => {
   const r = await run({ read: false, body: pose() });
   assert.deepEqual(await r.ask(), { username: 'some_one' });
   assert.deepEqual(r.requests, [['GET', '/world/me']]);
