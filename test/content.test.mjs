@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const code = fs.readFileSync(new URL('../extension/content.js', import.meta.url), 'utf8');
+const code = fs.readFileSync(new URL('../content.js', import.meta.url), 'utf8');
 
 let listener;
 async function run({ path = '/world/', visible = true, read = true, status = 200, body, fail } = {}) {

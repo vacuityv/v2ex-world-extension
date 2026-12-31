@@ -14,7 +14,7 @@
 
 1. 在本页点绿色的 **Code** 按钮，选 **Download ZIP**，下载后解压。也可以用 `git clone`。
 2. 打开 `chrome://extensions`，打开右上角的「开发者模式」。
-3. 点「加载已解压的扩展程序」，选解压后里面的 **`extension`** 文件夹。
+3. 点「加载已解压的扩展程序」，选解压出来的 **`v2ex-world-extension-main`** 文件夹（里面直接能看到 `manifest.json`）。
 4. 如果游戏页已经开着，刷新一次。
 
 解压后的文件夹要留着，删了插件就不能用了。更新时用新文件覆盖，再到 `chrome://extensions` 点插件的刷新按钮，并刷新游戏页。
@@ -110,10 +110,10 @@
 node --test
 ```
 
-- `extension/content.js`：在游戏页里读位置和用户名
-- `extension/site.js`：点开启后，在资料站页面里领取口令
-- `extension/background.js`：控制时间，和资料站通信
-- `extension/popup.*`：弹窗
+- `content.js`：在游戏页里读位置和用户名
+- `site.js`：点开启后，在资料站页面里领取口令
+- `background.js`：控制时间，和资料站通信
+- `popup.*`：弹窗
 
 ## 许可
 
