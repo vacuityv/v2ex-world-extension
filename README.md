@@ -76,7 +76,7 @@
 
 | 权限 | 用途 |
 |---|---|
-| `edge.v2ex.com/world/` 下的页面 | 在游戏页里读自己的位置和用户名 |
+| `edge.v2ex.com/world` 和它下面的页面 | 在游戏页里读自己的位置和用户名 |
 | `v2ex-world.vacuity.app` | 登记、上报和清除 |
 | `storage` | 在本机保存口令和设置 |
 

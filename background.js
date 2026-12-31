@@ -3,7 +3,7 @@ const API = 'https://v2ex-world.vacuity.app/api/players';
 const MIN_GAP = 60_000; // 资料站规定每个口令最快 1 分钟一次，读游戏位置也按这个下限
 const MINUTES = [3, 5, 10];
 const SITE_PAGE = 'https://v2ex-world.vacuity.app/#/live';
-const GAME_PAGE = 'https://edge.v2ex.com/world/*';
+const GAME_PAGE = ['https://edge.v2ex.com/world', 'https://edge.v2ex.com/world?*', 'https://edge.v2ex.com/world/*']; // 地址末尾有没有斜杠都能进游戏
 const TOKEN = /^vw_[A-Za-z0-9_-]{43}$/;
 const EMPTY = {
   token: '', enabled: false, minutes: 5,

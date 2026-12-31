@@ -80,3 +80,9 @@ test('点开启后收到通知，马上读一次并上报；页面在后台时�
   await new Promise(f => setTimeout(f, 20));
   assert.equal(hidden.requests.length, 0);
 });
+
+test('地址末尾没有斜杠也算游戏页', async () => {
+  const r = await run({ path: '/world', body: pose() });
+  assert.deepEqual(r.requests, [['GET', '/world/me']]);
+  assert.deepEqual(await r.ask(), { username: 'some_one' });
+});

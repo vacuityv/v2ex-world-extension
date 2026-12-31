@@ -5,7 +5,7 @@
   const TICK = 20_000;
   const STALE = 600; // 秒。位置比这更旧，多半是还没进入游戏，不上报
 
-  const inGame = () => location.pathname === '/world/';
+  const inGame = () => /^\/world\/?$/.test(location.pathname);
   const playing = () => inGame() && document.visibilityState === 'visible';
 
   async function readMe() {
